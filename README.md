@@ -55,6 +55,62 @@ Al iniciar por primera vez con `APP_SEED_DEMO_USERS=true`:
 
 ---
 
+## Guía rápida de demostración y uso en producción
+
+### Enlaces en producción
+- **Aplicación web (Vercel):** `https://eventos-cientificos-modulo2.vercel.app`
+- **API Backend (Render):** `https://eventos-cientificos-mod2-api.onrender.com`
+- **Estado del servidor:** `https://eventos-cientificos-mod2-api.onrender.com/api/v1/public/health`
+- **Documentación Swagger (OpenAPI):** `https://eventos-cientificos-mod2-api.onrender.com/api/v1/docs`
+
+> **Tip antes de presentar:** Como Render está en plan gratuito, la instancia se suspende tras 15 minutos sin tráfico. Abre la página de Vercel **1 minuto antes de iniciar tu exposición** para que el backend despierte y todas las pantallas respondan al instante.
+
+### Guion paso a paso para la demostración
+
+#### 1. Sitio público y registro de aspirante (sin login)
+1. Abre `https://eventos-cientificos-modulo2.vercel.app` y muestra la convocatoria, fechas, categorías (`Kids`, `Junior`, `Media superior`, `Superior`) y áreas (`CE`, `CI`, `DS`, `SA`, `SP`, `TI`) cargadas desde **Neon PostgreSQL 17**.
+2. Entra a **Registrarse como evaluador** y completa los **3 pasos**:
+   - Paso 1: datos personales, institución, grado, áreas y semblanza (mínimo 30 caracteres).
+   - Paso 2: categorías de preferencia y periodos de disponibilidad.
+   - Paso 3: revisión de datos, aceptar aviso de privacidad y resolver el **CAPTCHA**.
+3. Al enviar, copia el **folio generado** (ejemplo: `EV-26-XXXXXX`) y explica que el registro quedó en estado **Pendiente / En revisión** y **no otorga permisos de evaluador**.
+4. *(Opcional — prueba de seguridad)*: intenta enviar el formulario otra vez con el mismo correo para mostrar el bloqueo de duplicados sin exponer datos privados.
+5. Entra a **Estado de solicitud**, ingresa el folio y correo para verificar el estado `Pendiente / En revisión`.
+
+#### 2. Revisión y dictamen como Organizador
+1. Entra a **Iniciar sesión** (`/login`) con la cuenta de organizador:
+   - **Correo:** `organizador@eventos-cientificos.org`
+   - **Contraseña:** `Organizador2026!`
+2. Muestra el **Resumen del evento** (4 indicadores KPI, gráfica por categoría y actividad reciente).
+3. Entra a **Solicitudes**, usa los filtros o el buscador y abre la solicitud recién creada (o la de ejemplo `EV-26-DEMO02`).
+4. Captura observaciones y haz clic en **Aprobar solicitud** (se abrirá el diálogo de confirmación obligatoria).
+5. Al confirmar, copia el **enlace único de confirmación** que muestra la pantalla *(y menciona que cuando se activa `RESEND_API_KEY` o SMTP, ese mismo enlace llega al correo del aspirante)*.
+6. *(Opcional)*: si quieres demostrar un rechazo, abre otra solicitud, haz clic en **Rechazar solicitud**, captura el motivo (mínimo 10 caracteres) y confirma.
+7. Haz clic en **Cerrar sesión** en la barra lateral izquierda.
+
+#### 3. Confirmación de invitación y activación de cuenta (Reto de seguridad)
+1. Pega y abre el **enlace único de confirmación** (`/confirmar-invitacion?token=...`) en el navegador.
+2. Verifica que aparecen los datos del evento y del aspirante.
+3. *(Opcional — prueba de seguridad)*: intenta poner una contraseña débil como `123456` para demostrar que el servidor la rechaza.
+4. Captura una contraseña segura (mínimo 10 caracteres, mayúscula, minúscula, número y símbolo, por ejemplo: `EvaluadorNuevo2026!`) y haz clic en **Confirmar participación**.
+5. Aparecerá la pantalla de **Cuenta de evaluador habilitada**.
+6. *(Prueba de seguridad clave)*: vuelve a pegar el mismo enlace de invitación en el navegador para demostrar que **era de un solo uso** y ya quedó invalidado.
+
+#### 4. Autogestión del Evaluador y control de acceso (RBAC)
+1. Entra a **Iniciar sesión** (`/login`) con el correo del evaluador recién activado y su contraseña (o usa la cuenta demo `dra.martinez@uv.mx` / `Evaluador2026!`).
+2. En **Mi perfil**, muestra su información, categorías y fecha de autorización.
+3. En **Preferencias y disponibilidad**, agrega o cambia una categoría o periodo de fechas y haz clic en **Guardar preferencias** (se persiste en Neon).
+4. En **Notificaciones**, muestra el historial de mensajes recibidos y marca alguno como leído.
+5. *(Prueba negativa de seguridad)*: escribe manualmente en la barra del navegador `/organizador/solicitudes` mientras sigues como evaluador para mostrar que la plataforma bloquea el acceso (*"No tienes permiso para esta acción"*).
+
+#### 5. Verificación final en Auditoría y Neon
+1. Cierra sesión y vuelve a entrar como **Organizador** (`organizador@eventos-cientificos.org` / `Organizador2026!`).
+2. Entra a **Evaluadores** para mostrar al nuevo evaluador ya confirmado y disponible para el Módulo 3.
+3. Entra a **Auditoría** para enseñar toda la trazabilidad registrada (`SOLICITUD_EVALUADOR_CREADA`, `SOLICITUD_EVALUADOR_APROBADA`, `EVALUADOR_CONFIRMADO_Y_ACTIVADO`, `EVALUADOR_PREFERENCIAS_ACTUALIZADAS`, `LOGIN_EXITOSO`, `LOGOUT`, `ACCESO_DENEGADO`).
+4. *(Opcional)*: abre **Neon → Tables** para enseñar en vivo los registros guardados en `usuarios`, `usuario_rol`, `solicitudes_evaluador`, `evaluadores`, `evaluador_categoria`, `disponibilidad` y `auditoria`.
+
+---
+
 ## Ejecución local
 
 ### 1. Base de datos (Neon o PostgreSQL 17 local)
