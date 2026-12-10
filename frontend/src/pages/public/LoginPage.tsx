@@ -96,15 +96,17 @@ export function LoginPage() {
           </form>
         </section>
 
-        <div className="card card-compact" style={{ marginTop: 18, background: '#f8fafc' }}>
-          <div style={{ fontWeight: 600, fontSize: '0.84rem', color: 'var(--color-navy)', marginBottom: 6 }}>
-            Cuentas de prueba para demostración
+        {import.meta.env.DEV && (
+          <div className="card card-compact" style={{ marginTop: 18, background: '#f8fafc' }}>
+            <div style={{ fontWeight: 600, fontSize: '0.84rem', color: 'var(--color-navy)', marginBottom: 6 }}>
+              Cuentas de prueba (solo visibles en entorno local)
+            </div>
+            <div className="text-muted" style={{ display: 'grid', gap: 4 }}>
+              <div><strong>Organizador:</strong> organizador@eventos-cientificos.org / Organizador2026!</div>
+              <div><strong>Evaluadora activa:</strong> dra.martinez@uv.mx / Evaluador2026!</div>
+            </div>
           </div>
-          <div className="text-muted" style={{ display: 'grid', gap: 4 }}>
-            <div><strong>Organizador:</strong> organizador@eventos-cientificos.org / Organizador2026!</div>
-            <div><strong>Evaluadora activa:</strong> dra.martinez@uv.mx / Evaluador2026!</div>
-          </div>
-        </div>
+        )}
       </div>
     </PublicLayout>
   );

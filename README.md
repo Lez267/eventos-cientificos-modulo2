@@ -118,7 +118,7 @@ git push -u origin main
    - `DATABASE_PASSWORD`: `<PASSWORD_NEON>`
    - `APP_FRONTEND_URL`: `https://<TU_APP>.vercel.app`
    - `CORS_ALLOWED_ORIGINS`: `https://<TU_APP>.vercel.app`
-   - (Opcional SMTP real): `MAIL_ENABLED=true`, `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_FROM`.
+   - (Correo real): `RESEND_API_KEY` (recomendado en Render Free por HTTPS 443) + `MAIL_FROM`, **o** SMTP estándar (`MAIL_ENABLED=true`, `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_FROM`).
 3. Copia la URL pública generada por Render (ej. `https://eventos-cientificos-mod2-api.onrender.com`).
 
 ### Paso 4: Frontend en Vercel (auto-deploy en cada `git push`)

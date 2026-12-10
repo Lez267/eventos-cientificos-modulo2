@@ -57,6 +57,7 @@ app:
   mail:
     enabled: ${MAIL_ENABLED:false}
     from: ${MAIL_FROM:no-reply@eventos-cientificos.org}
+    resend-api-key: ${RESEND_API_KEY:}
 
 springdoc:
   api-docs:
