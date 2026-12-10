@@ -1,0 +1,22 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:eventos_test;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH
+    username: sa
+    password: ""
+    driver-class-name: org.h2.Driver
+  jpa:
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    enabled: true
+
+app:
+  frontend-url: http://localhost:5173
+  expose-dev-links: true
+  seed-demo-users: true
+  mail:
+    enabled: false
+  security:
+    jwt-secret: test-jwt-secret-para-pruebas-unitarias-e-integracion-minimo-64-chars-2026
+    captcha-secret: test-captcha-secret-2026
+    session-inactivity-minutes: 30

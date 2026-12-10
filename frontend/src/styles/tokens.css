@@ -1,0 +1,60 @@
+/* ============================================================================
+ * Tokens compartidos del Sistema Visual
+ * Manual de Diseño v1.0 · Propuesta de diseño 501 (Sección 5.1 - 5.3)
+ * ============================================================================ */
+
+:root {
+  /* Paleta cromática oficial */
+  --color-navy: #16324f;
+  --color-navy-hover: #1e4266;
+  --color-blue: #2563eb;
+  --color-blue-hover: #1d4ed8;
+  --color-teal: #0f766e;
+  --color-teal-soft: #ecfdf5;
+  --color-surface: #f1f5f9;
+  --color-white: #ffffff;
+  --color-text: #1e293b;
+  --color-muted: #64748b;
+  --color-danger: #b91c1c;
+  --color-danger-soft: #fef2f2;
+  --color-warning: #d97706;
+  --color-warning-soft: #fffbeb;
+  /* Exclusivo para fondo de la opción activa (Manual §5.1) */
+  --color-active-bg: #e6faea;
+
+  /* Bordes y sombras discretas */
+  --color-border: #cbd5e1;
+  --color-border-subtle: #e2e8f0;
+  --shadow-card: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+  --shadow-modal: 0 12px 32px rgba(15, 23, 42, 0.18);
+
+  /* Tipografía oficial */
+  --font-family-base: 'Inter', 'Aptos', Arial, -apple-system, BlinkMacSystemFont, sans-serif;
+  --text-page-title: 1.875rem;   /* 30px (28–32px) */
+  --text-section-title: 1.375rem;/* 22px (20–24px) */
+  --text-card-title: 1.0625rem;  /* 17px (16–18px) */
+  --text-body: 0.9375rem;        /* 15px (14–16px) */
+  --text-label: 0.875rem;        /* 14px */
+  --text-help: 0.8125rem;        /* 13px (12–13px) */
+
+  /* Escala de espaciado base 4px */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+
+  /* Radios oficiales */
+  --radius-control: 8px;
+  --radius-card: 12px;
+  --radius-card-lg: 16px;
+  --radius-pill: 9999px;
+
+  /* Alturas táctiles cómodas (40–44px) */
+  --control-height: 44px;
+  --sidebar-width: 256px;
+  --topbar-height: 64px;
+}
