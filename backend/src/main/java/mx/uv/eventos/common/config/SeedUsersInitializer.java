@@ -91,8 +91,8 @@ public class SeedUsersInitializer implements ApplicationRunner {
         Usuario organizador = crearUsuarioConRolSiNoExiste(
                 "organizador@eventos-cientificos.org",
                 "Organizador2026!",
-                "Laura",
-                "Mendoza Ríos",
+                "Alejandro",
+                "Lezama Aguilar",
                 "2288123456",
                 "ORGANIZADOR"
         );
