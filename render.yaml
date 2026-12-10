@@ -24,6 +24,8 @@ services:
         sync: false
       - key: CORS_ALLOWED_ORIGINS
         sync: false
+      - key: BREVO_API_KEY
+        value: ""
       - key: RESEND_API_KEY
         value: ""
       - key: MAIL_ENABLED

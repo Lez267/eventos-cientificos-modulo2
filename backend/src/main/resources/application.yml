@@ -57,6 +57,8 @@ app:
   mail:
     enabled: ${MAIL_ENABLED:false}
     from: ${MAIL_FROM:no-reply@eventos-cientificos.org}
+    from-name: ${MAIL_FROM_NAME:Plataforma de Eventos Científicos}
+    brevo-api-key: ${BREVO_API_KEY:}
     resend-api-key: ${RESEND_API_KEY:}
 
 springdoc:

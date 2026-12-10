@@ -20,7 +20,10 @@ import java.util.Map;
 
 /**
  * Servicio compartido de notificaciones por correo electrónico y bandeja interna (RF-COM-06, RF-EVA-08).
- * Soporta envío real por API HTTPS (Resend, ideal para Render Free) o por SMTP estándar (JavaMailSender).
+ * Prioridad de envío real:
+ * 1. Brevo API HTTPS (permite enviar a cualquier correo sin dominio propio en Render Free).
+ * 2. Resend API HTTPS.
+ * 3. SMTP estándar (JavaMailSender) si MAIL_ENABLED=true.
  */
 @Service
 public class NotificacionService {
@@ -33,6 +36,8 @@ public class NotificacionService {
     private final HttpClient httpClient;
     private final boolean mailEnabled;
     private final String mailFrom;
+    private final String mailFromName;
+    private final String brevoApiKey;
     private final String resendApiKey;
 
     public NotificacionService(
@@ -41,6 +46,8 @@ public class NotificacionService {
             ObjectMapper objectMapper,
             @Value("${app.mail.enabled:false}") boolean mailEnabled,
             @Value("${app.mail.from:no-reply@eventos-cientificos.org}") String mailFrom,
+            @Value("${app.mail.from-name:Plataforma de Eventos Científicos}") String mailFromName,
+            @Value("${app.mail.brevo-api-key:}") String brevoApiKey,
             @Value("${app.mail.resend-api-key:}") String resendApiKey
     ) {
         this.notificacionRepository = notificacionRepository;
@@ -49,6 +56,8 @@ public class NotificacionService {
         this.httpClient = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10)).build();
         this.mailEnabled = mailEnabled;
         this.mailFrom = mailFrom;
+        this.mailFromName = mailFromName;
+        this.brevoApiKey = brevoApiKey != null ? brevoApiKey.trim() : "";
         this.resendApiKey = resendApiKey != null ? resendApiKey.trim() : "";
     }
 
@@ -56,7 +65,9 @@ public class NotificacionService {
     public Notificacion enviar(Integer idUsuario, String correoDestino, String asunto, String mensaje) {
         Notificacion guardada = notificacionRepository.save(new Notificacion(idUsuario, asunto, mensaje));
 
-        if (!resendApiKey.isEmpty()) {
+        if (!brevoApiKey.isEmpty()) {
+            enviarPorBrevoHttps(idUsuario, correoDestino, asunto, mensaje);
+        } else if (!resendApiKey.isEmpty()) {
             enviarPorResendHttps(idUsuario, correoDestino, asunto, mensaje);
         } else if (mailEnabled && mailSender != null) {
             enviarPorSmtp(idUsuario, correoDestino, asunto, mensaje);
@@ -65,6 +76,35 @@ public class NotificacionService {
         }
 
         return guardada;
+    }
+
+    private void enviarPorBrevoHttps(Integer idUsuario, String correoDestino, String asunto, String mensaje) {
+        try {
+            String payload = objectMapper.writeValueAsString(Map.of(
+                    "sender", Map.of("name", mailFromName, "email", mailFrom),
+                    "to", List.of(Map.of("email", correoDestino)),
+                    "subject", asunto,
+                    "textContent", mensaje
+            ));
+
+            HttpRequest request = HttpRequest.newBuilder()
+                    .uri(URI.create("https://api.brevo.com/v3/smtp/email"))
+                    .timeout(Duration.ofSeconds(15))
+                    .header("api-key", brevoApiKey)
+                    .header("Content-Type", "application/json")
+                    .header("Accept", "application/json")
+                    .POST(HttpRequest.BodyPublishers.ofString(payload))
+                    .build();
+
+            HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
+            if (response.statusCode() >= 200 && response.statusCode() < 300) {
+                log.info("Correo enviado vía Brevo HTTPS a usuarioId={} destino={} asunto='{}'", idUsuario, correoDestino, asunto);
+            } else {
+                log.warn("Brevo devolvió HTTP {} para usuarioId={}: {}", response.statusCode(), idUsuario, response.body());
+            }
+        } catch (Exception ex) {
+            log.warn("No se pudo enviar correo vía Brevo HTTPS a usuarioId={}: {}", idUsuario, ex.getMessage());
+        }
     }
 
     private void enviarPorResendHttps(Integer idUsuario, String correoDestino, String asunto, String mensaje) {
