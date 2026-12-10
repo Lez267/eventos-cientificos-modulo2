@@ -39,6 +39,9 @@ spring:
       mail:
         smtp:
           auth: true
+          connectiontimeout: 5000
+          timeout: 5000
+          writetimeout: 5000
           starttls:
             enable: true
 
@@ -58,6 +61,7 @@ app:
     enabled: ${MAIL_ENABLED:false}
     from: ${MAIL_FROM:no-reply@eventos-cientificos.org}
     from-name: ${MAIL_FROM_NAME:Plataforma de Eventos Científicos}
+    webhook-url: ${MAIL_WEBHOOK_URL:}
     brevo-api-key: ${BREVO_API_KEY:}
     resend-api-key: ${RESEND_API_KEY:}
 

@@ -17,13 +17,17 @@ import java.net.http.HttpResponse;
 import java.time.Duration;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.CompletableFuture;
 
 /**
  * Servicio compartido de notificaciones por correo electrónico y bandeja interna (RF-COM-06, RF-EVA-08).
- * Prioridad de envío real:
- * 1. Brevo API HTTPS (permite enviar a cualquier correo sin dominio propio en Render Free).
- * 2. Resend API HTTPS.
- * 3. SMTP estándar (JavaMailSender) si MAIL_ENABLED=true.
+ * Guarda primero en `notificaciones` y despacha el envío de red de forma asíncrona para responder en < 1s (RNF-REN-01).
+ *
+ * Prioridad de envío real por HTTPS (nunca bloqueado en Render Free):
+ * 1. MAIL_WEBHOOK_URL (ej. Google Apps Script con Gmail propio, envía a cualquier destinatario).
+ * 2. BREVO_API_KEY (API HTTPS de Brevo).
+ * 3. RESEND_API_KEY (API HTTPS de Resend).
+ * 4. SMTP estándar (JavaMailSender) si MAIL_ENABLED=true.
  */
 @Service
 public class NotificacionService {
@@ -37,6 +41,7 @@ public class NotificacionService {
     private final boolean mailEnabled;
     private final String mailFrom;
     private final String mailFromName;
+    private final String webhookUrl;
     private final String brevoApiKey;
     private final String resendApiKey;
 
@@ -47,16 +52,21 @@ public class NotificacionService {
             @Value("${app.mail.enabled:false}") boolean mailEnabled,
             @Value("${app.mail.from:no-reply@eventos-cientificos.org}") String mailFrom,
             @Value("${app.mail.from-name:Plataforma de Eventos Científicos}") String mailFromName,
+            @Value("${app.mail.webhook-url:}") String webhookUrl,
             @Value("${app.mail.brevo-api-key:}") String brevoApiKey,
             @Value("${app.mail.resend-api-key:}") String resendApiKey
     ) {
         this.notificacionRepository = notificacionRepository;
         this.mailSender = mailSenderProvider.getIfAvailable();
         this.objectMapper = objectMapper;
-        this.httpClient = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10)).build();
+        this.httpClient = HttpClient.newBuilder()
+                .connectTimeout(Duration.ofSeconds(8))
+                .followRedirects(HttpClient.Redirect.NORMAL)
+                .build();
         this.mailEnabled = mailEnabled;
         this.mailFrom = mailFrom;
         this.mailFromName = mailFromName;
+        this.webhookUrl = webhookUrl != null ? webhookUrl.trim() : "";
         this.brevoApiKey = brevoApiKey != null ? brevoApiKey.trim() : "";
         this.resendApiKey = resendApiKey != null ? resendApiKey.trim() : "";
     }
@@ -65,17 +75,46 @@ public class NotificacionService {
     public Notificacion enviar(Integer idUsuario, String correoDestino, String asunto, String mensaje) {
         Notificacion guardada = notificacionRepository.save(new Notificacion(idUsuario, asunto, mensaje));
 
-        if (!brevoApiKey.isEmpty()) {
-            enviarPorBrevoHttps(idUsuario, correoDestino, asunto, mensaje);
+        if (!webhookUrl.isEmpty()) {
+            CompletableFuture.runAsync(() -> enviarPorWebhookHttps(idUsuario, correoDestino, asunto, mensaje));
+        } else if (!brevoApiKey.isEmpty()) {
+            CompletableFuture.runAsync(() -> enviarPorBrevoHttps(idUsuario, correoDestino, asunto, mensaje));
         } else if (!resendApiKey.isEmpty()) {
-            enviarPorResendHttps(idUsuario, correoDestino, asunto, mensaje);
+            CompletableFuture.runAsync(() -> enviarPorResendHttps(idUsuario, correoDestino, asunto, mensaje));
         } else if (mailEnabled && mailSender != null) {
-            enviarPorSmtp(idUsuario, correoDestino, asunto, mensaje);
+            CompletableFuture.runAsync(() -> enviarPorSmtp(idUsuario, correoDestino, asunto, mensaje));
         } else {
             log.info("[CORREO SIMULADO] Para={} | Asunto={} | Mensaje={}", correoDestino, asunto, mensaje);
         }
 
         return guardada;
+    }
+
+    private void enviarPorWebhookHttps(Integer idUsuario, String correoDestino, String asunto, String mensaje) {
+        try {
+            String payload = objectMapper.writeValueAsString(Map.of(
+                    "to", correoDestino,
+                    "subject", asunto,
+                    "text", mensaje,
+                    "fromName", mailFromName
+            ));
+
+            HttpRequest request = HttpRequest.newBuilder()
+                    .uri(URI.create(webhookUrl))
+                    .timeout(Duration.ofSeconds(15))
+                    .header("Content-Type", "application/json")
+                    .POST(HttpRequest.BodyPublishers.ofString(payload))
+                    .build();
+
+            HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
+            if (response.statusCode() >= 200 && response.statusCode() < 300) {
+                log.info("Correo enviado vía Webhook HTTPS a usuarioId={} destino={} asunto='{}'", idUsuario, correoDestino, asunto);
+            } else {
+                log.warn("Webhook de correo devolvió HTTP {} para usuarioId={}: {}", response.statusCode(), idUsuario, response.body());
+            }
+        } catch (Exception ex) {
+            log.warn("No se pudo enviar correo vía Webhook HTTPS a usuarioId={}: {}", idUsuario, ex.getMessage());
+        }
     }
 
     private void enviarPorBrevoHttps(Integer idUsuario, String correoDestino, String asunto, String mensaje) {
