@@ -13,8 +13,6 @@ export interface EventoDto {
   descripcion: string;
   fechaInicio: string;
   fechaFin: string;
-  fechaInicioRegistro: string;
-  fechaFinRegistro: string;
   estado: 'BORRADOR' | 'ACTIVO' | 'CERRADO' | 'FINALIZADO';
   registroAbierto: boolean;
 }

@@ -30,6 +30,8 @@ Implementación completa del **Módulo 2** siguiendo estrictamente el **Manual d
 
 ## Matriz de permisos del Módulo 2
 
+> Consulta también [docs/MODELO_BD_Y_CONTRATOS.md](docs/MODELO_BD_Y_CONTRATOS.md) para ver la compatibilidad 100% con las 7 tablas compartidas del diagrama ER y el contrato de integración con Módulo 3.
+
 | Recurso / Operación | Público | Evaluador | Organizador | Administrador |
 |---|---|---|---|---|
 | Consultar evento, categorías, áreas y CAPTCHA | Sí | Sí | Sí | Sí |

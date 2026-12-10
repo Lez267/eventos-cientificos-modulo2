@@ -25,12 +25,6 @@ public class Evento {
     @Column(name = "fecha_fin", nullable = false)
     private LocalDate fechaFin;
 
-    @Column(name = "fecha_inicio_registro", nullable = false)
-    private LocalDate fechaInicioRegistro;
-
-    @Column(name = "fecha_fin_registro", nullable = false)
-    private LocalDate fechaFinRegistro;
-
     @Column(name = "estado", nullable = false, length = 20)
     private String estado;
 
@@ -57,14 +51,6 @@ public class Evento {
         return fechaFin;
     }
 
-    public LocalDate getFechaInicioRegistro() {
-        return fechaInicioRegistro;
-    }
-
-    public LocalDate getFechaFinRegistro() {
-        return fechaFinRegistro;
-    }
-
     public String getEstado() {
         return estado;
     }
@@ -73,19 +59,11 @@ public class Evento {
         this.estado = estado;
     }
 
-    public void setFechaInicioRegistro(LocalDate fechaInicioRegistro) {
-        this.fechaInicioRegistro = fechaInicioRegistro;
-    }
-
-    public void setFechaFinRegistro(LocalDate fechaFinRegistro) {
-        this.fechaFinRegistro = fechaFinRegistro;
-    }
-
     public boolean registroAbiertoHoy() {
         if (!"ACTIVO".equalsIgnoreCase(estado)) {
             return false;
         }
         LocalDate hoy = LocalDate.now();
-        return !hoy.isBefore(fechaInicioRegistro) && !hoy.isAfter(fechaFinRegistro);
+        return !hoy.isBefore(fechaInicio) && !hoy.isAfter(fechaFin);
     }
 }

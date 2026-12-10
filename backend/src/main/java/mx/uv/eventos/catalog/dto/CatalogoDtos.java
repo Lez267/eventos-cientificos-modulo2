@@ -37,8 +37,6 @@ public final class CatalogoDtos {
             String descripcion,
             LocalDate fechaInicio,
             LocalDate fechaFin,
-            LocalDate fechaInicioRegistro,
-            LocalDate fechaFinRegistro,
             String estado,
             boolean registroAbierto
     ) {

@@ -17,13 +17,11 @@ INSERT INTO categorias (nombre, descripcion, activa) VALUES
     ('Superior', 'Nivel licenciatura, ingeniería y posgrado', TRUE);
 
 -- Evento vigente de divulgación científica (fechas amplias para operación y pruebas)
-INSERT INTO evento (nombre, descripcion, fecha_inicio, fecha_fin, fecha_inicio_registro, fecha_fin_registro, estado) VALUES
+INSERT INTO evento (nombre, descripcion, fecha_inicio, fecha_fin, estado) VALUES
     (
         'Feria Estatal de Divulgación Científica y Tecnológica 2026',
         'Encuentro científico institucional orientado a fomentar la investigación, la innovación tecnológica y la divulgación académica en las áreas de Ciencias Exactas (CE), Ciencias de la Ingeniería (CI), Desarrollo Sustentable (DS), Salud y Alimentación (SA), Sociales y Políticas (SP) y Tecnologías de la Información (TI).',
         DATE '2026-01-15',
         DATE '2027-06-30',
-        DATE '2026-01-15',
-        DATE '2027-05-31',
         'ACTIVO'
     );

@@ -103,13 +103,7 @@ export function HomePage() {
           </div>
           <dl style={{ display: 'grid', gap: 12, margin: 0 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid var(--color-border-subtle)', paddingBottom: 10 }}>
-              <dt className="text-muted">Periodo de registro</dt>
-              <dd style={{ margin: 0, fontWeight: 600 }}>
-                {evento ? `${formatDate(evento.fechaInicioRegistro)} – ${formatDate(evento.fechaFinRegistro)}` : '—'}
-              </dd>
-            </div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid var(--color-border-subtle)', paddingBottom: 10 }}>
-              <dt className="text-muted">Desarrollo del evento</dt>
+              <dt className="text-muted">Vigencia del evento y registro</dt>
               <dd style={{ margin: 0, fontWeight: 600 }}>
                 {evento ? `${formatDate(evento.fechaInicio)} – ${formatDate(evento.fechaFin)}` : '—'}
               </dd>

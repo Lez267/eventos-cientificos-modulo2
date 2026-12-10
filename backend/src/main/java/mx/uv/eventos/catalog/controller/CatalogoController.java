@@ -52,8 +52,6 @@ public class CatalogoController {
                 evento.getDescripcion(),
                 evento.getFechaInicio(),
                 evento.getFechaFin(),
-                evento.getFechaInicioRegistro(),
-                evento.getFechaFinRegistro(),
                 evento.getEstado(),
                 evento.registroAbiertoHoy()
         );
